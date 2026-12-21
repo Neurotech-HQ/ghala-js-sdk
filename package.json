@@ -1,0 +1,78 @@
+{
+  "name": "@ghala/sdk",
+  "version": "0.1.0",
+  "description": "Official JavaScript and TypeScript SDK for Ghala: SMS, WhatsApp, one-time codes, contacts and wallet.",
+  "license": "MIT",
+  "author": "Neurotech Africa",
+  "type": "commonjs",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build:esm": "tsc -p tsconfig.esm.json && node -e \"require('fs').writeFileSync('dist/esm/package.json', JSON.stringify({type:'module'}))\"",
+    "build:cjs": "tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json', JSON.stringify({type:'commonjs'}))\"",
+    "build:types": "tsc -p tsconfig.types.json",
+    "build": "npm run clean && npm run build:esm && npm run build:cjs && npm run build:types",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:sandbox": "vitest run tests/sandbox",
+    "generate": "openapi-typescript $SPEC -o spec/api.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "ghala",
+    "sms",
+    "whatsapp",
+    "otp",
+    "tanzania",
+    "messaging",
+    "sdk",
+    "typescript"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Neurotech-HQ/ghala-js-sdk.git"
+  },
+  "homepage": "https://github.com/Neurotech-HQ/ghala-js-sdk#readme",
+  "bugs": {
+    "url": "https://github.com/Neurotech-HQ/ghala-js-sdk/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^20.19.43",
+    "eslint": "^9.39.5",
+    "openapi-typescript": "^7.13.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^3.2.7"
+  }
+}
