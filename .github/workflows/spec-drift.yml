@@ -21,6 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
       - name: Fetch the spec
         id: fetch
         run: |
@@ -39,3 +44,13 @@ jobs:
         run: |
           pip install --quiet pyyaml
           python3 scripts/sync-spec.py openapi.yaml
+
+      - name: Generated types are current
+        if: steps.fetch.outputs.fetched == 'true'
+        run: |
+          npm ci
+          SPEC="$PWD/openapi.yaml" npm run generate
+          git diff --exit-code spec/api.ts || {
+            echo "::error::spec/api.ts is out of date. Run: SPEC=path/to/openapi.yaml npm run generate" >&2
+            exit 1
+          }
