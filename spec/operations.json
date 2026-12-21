@@ -1,0 +1,203 @@
+{
+  "covered_tags": [
+    "Messages",
+    "Contacts",
+    "OTP",
+    "Wallet"
+  ],
+  "out_of_scope_tags": [
+    "Reference",
+    "Channels",
+    "Groups",
+    "Suppressions",
+    "Campaigns",
+    "Sender IDs",
+    "WhatsApp",
+    "Conversations",
+    "Instagram",
+    "AI",
+    "Voice",
+    "Commerce",
+    "Account",
+    "API keys",
+    "Webhooks"
+  ],
+  "covered": {
+    "sendMessage": "messages.send",
+    "listMessages": "messages.list",
+    "getMessage": "messages.get",
+    "listMessageTemplates": "messages.templates",
+    "sendOTP": "otp.send",
+    "resendOTP": "otp.resend",
+    "verifyOTP": "otp.verify",
+    "upsertContact": "contacts.create",
+    "importContacts": "contacts.import",
+    "listContacts": "contacts.list",
+    "getContact": "contacts.get",
+    "replaceContact": "contacts.update",
+    "deleteContact": "contacts.delete",
+    "getWallet": "wallet.balance",
+    "listLedger": "wallet.ledger"
+  },
+  "not_covered": {
+    "getOverview": "Dashboard numbers, not part of sending.",
+    "getAnalytics": "Dashboard numbers.",
+    "getUsage": "Dashboard numbers.",
+    "getUsageCycle": "Dashboard numbers.",
+    "listHeldMessages": "Operations view of held messages.",
+    "listContactLabels": "Dashboard helper.",
+    "linkOTP": "A person or a live key only; not for an SDK on a test key.",
+    "listOTPRequests": "Reporting. Add when someone asks.",
+    "summarizeOTP": "Reporting. Add when someone asks.",
+    "getSpending": "Reporting.",
+    "listBundles": "Billing.",
+    "listTopups": "Billing.",
+    "startTopup": "Needs billing:manage; keys never move money.",
+    "getTopup": "Billing.",
+    "getReceiptPDF": "Public link, no key."
+  },
+  "schemas": [
+    "SendInput",
+    "SendResult",
+    "ChannelSendResult",
+    "Message",
+    "ContactInput",
+    "Contact",
+    "ImportInput",
+    "ImportResult",
+    "OTPSend",
+    "OTPResend",
+    "OTPVerify",
+    "OTPSent",
+    "OTPVerified",
+    "WalletSummary",
+    "LedgerEntry",
+    "Template"
+  ],
+  "models": {
+    "SendResult": {
+      "converter": "toSendResult",
+      "map": {
+        "job_id": "jobId",
+        "status": "status",
+        "messages": "messages",
+        "invalid": "invalid",
+        "suppressed": "suppressed",
+        "duplicates": "duplicates",
+        "parts": "parts",
+        "charged_minor": "chargedMinor"
+      },
+      "raw_only": []
+    },
+    "Message": {
+      "converter": "toMessage",
+      "map": {
+        "id": "id",
+        "phone": "phone",
+        "channel": "channel",
+        "status": "status",
+        "body": "body",
+        "from": "from",
+        "parts": "parts",
+        "price_minor": "priceMinor",
+        "test": "test",
+        "direction": "direction",
+        "error": "error",
+        "created_at": "createdAt",
+        "submitted_at": "submittedAt",
+        "delivered_at": "deliveredAt",
+        "read_at": "readAt",
+        "failed_at": "failedAt",
+        "campaign_id": "campaignId",
+        "request_id": "requestId",
+        "provider_message_id": "providerMessageId",
+        "sandbox": "sandbox"
+      },
+      "raw_only": [
+        "content",
+        "run_id",
+        "failure_reason",
+        "failure",
+        "error_code",
+        "tap",
+        "kind",
+        "sender_id"
+      ]
+    },
+    "Contact": {
+      "converter": "toContact",
+      "map": {
+        "id": "id",
+        "phone": "phone",
+        "name": "name",
+        "email": "email",
+        "attributes": "attributes",
+        "opted_in_at": "optedInAt",
+        "opt_in_source": "optInSource",
+        "created_at": "createdAt",
+        "updated_at": "updatedAt",
+        "suppression": "suppression"
+      },
+      "raw_only": [
+        "identities"
+      ]
+    },
+    "OTPSent": {
+      "converter": "toOtpSent",
+      "map": {
+        "otp_id": "otpId",
+        "expires_at": "expiresAt",
+        "channels": "channels"
+      },
+      "raw_only": []
+    },
+    "OTPVerified": {
+      "converter": "toOtpVerified",
+      "map": {
+        "otp_id": "otpId",
+        "verified": "verified",
+        "purpose": "purpose",
+        "identifier": "identifier",
+        "channel": "channel",
+        "verified_at": "verifiedAt"
+      },
+      "raw_only": []
+    },
+    "LedgerEntry": {
+      "converter": "toLedgerEntry",
+      "map": {
+        "id": "id",
+        "kind": "kind",
+        "amount_minor": "amountMinor",
+        "balance_after_minor": "balanceAfterMinor",
+        "memo": "memo",
+        "created_at": "createdAt",
+        "reference_type": "referenceType",
+        "reference_id": "referenceId"
+      },
+      "raw_only": [
+        "reserved_after_minor",
+        "by_staff"
+      ]
+    },
+    "WalletSummary": {
+      "converter": "toWalletBalance",
+      "map": {
+        "rate_minor_per_part": "rateMinorPerPart"
+      },
+      "raw_only": [
+        "wallet",
+        "whatsapp_rate_minor",
+        "sms_remaining",
+        "sms_free",
+        "whatsapp_free",
+        "topups_enabled",
+        "min_topup_minor",
+        "topup_mode",
+        "topup_gate",
+        "packages",
+        "shared_rate_minor_per_part"
+      ]
+    }
+  }
+}

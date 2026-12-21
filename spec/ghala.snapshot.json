@@ -1,0 +1,603 @@
+{
+  "api_version": "1",
+  "operations": {
+    "deleteContact": {
+      "body": [],
+      "body_required": [],
+      "method": "DELETE",
+      "path": "/v1/contacts/{id}",
+      "query": [],
+      "scopes": [
+        "contacts:write"
+      ],
+      "success": [
+        "204"
+      ]
+    },
+    "getContact": {
+      "body": [],
+      "body_required": [],
+      "method": "GET",
+      "path": "/v1/contacts/{id}",
+      "query": [],
+      "scopes": [
+        "contacts:read"
+      ],
+      "success": [
+        "200"
+      ]
+    },
+    "getMessage": {
+      "body": [],
+      "body_required": [],
+      "method": "GET",
+      "path": "/v1/messages/{id}",
+      "query": [],
+      "scopes": [
+        "messages:read"
+      ],
+      "success": [
+        "200"
+      ]
+    },
+    "getWallet": {
+      "body": [],
+      "body_required": [],
+      "method": "GET",
+      "path": "/v1/wallet",
+      "query": [],
+      "scopes": [
+        "wallet:read"
+      ],
+      "success": [
+        "200"
+      ]
+    },
+    "importContacts": {
+      "body": [
+        "contacts",
+        "group_id"
+      ],
+      "body_required": [
+        "contacts"
+      ],
+      "method": "POST",
+      "path": "/v1/contacts/import",
+      "query": [
+        "group_id"
+      ],
+      "scopes": [
+        "contacts:write"
+      ],
+      "success": [
+        "200",
+        "207"
+      ]
+    },
+    "listContacts": {
+      "body": [],
+      "body_required": [],
+      "method": "GET",
+      "path": "/v1/contacts",
+      "query": [
+        "attributes",
+        "cursor",
+        "group_id",
+        "limit",
+        "q",
+        "search",
+        "since",
+        "suppressed",
+        "until"
+      ],
+      "scopes": [
+        "contacts:read"
+      ],
+      "success": [
+        "200"
+      ]
+    },
+    "listLedger": {
+      "body": [],
+      "body_required": [],
+      "method": "GET",
+      "path": "/v1/wallet/ledger",
+      "query": [
+        "cursor",
+        "kind",
+        "limit",
+        "since",
+        "until"
+      ],
+      "scopes": [
+        "wallet:read"
+      ],
+      "success": [
+        "200"
+      ]
+    },
+    "listMessageTemplates": {
+      "body": [],
+      "body_required": [],
+      "method": "GET",
+      "path": "/v1/messages/templates",
+      "query": [],
+      "scopes": [
+        "messages:read"
+      ],
+      "success": [
+        "200"
+      ]
+    },
+    "listMessages": {
+      "body": [],
+      "body_required": [],
+      "method": "GET",
+      "path": "/v1/messages",
+      "query": [
+        "campaign_id",
+        "channel",
+        "cursor",
+        "direction",
+        "kind",
+        "limit",
+        "number",
+        "phone",
+        "request_id",
+        "sandbox",
+        "since",
+        "status",
+        "test",
+        "until"
+      ],
+      "scopes": [
+        "messages:read"
+      ],
+      "success": [
+        "200"
+      ]
+    },
+    "replaceContact": {
+      "body": [
+        "attributes",
+        "email",
+        "group_ids",
+        "name",
+        "opt_in_source",
+        "phone"
+      ],
+      "body_required": [
+        "phone"
+      ],
+      "method": "PUT",
+      "path": "/v1/contacts/{id}",
+      "query": [],
+      "scopes": [
+        "contacts:write"
+      ],
+      "success": [
+        "200"
+      ]
+    },
+    "resendOTP": {
+      "body": [
+        "channels",
+        "identifier",
+        "otp_id",
+        "purpose"
+      ],
+      "body_required": [],
+      "method": "POST",
+      "path": "/v1/otp/resend",
+      "query": [],
+      "scopes": [
+        "otp:send"
+      ],
+      "success": [
+        "201"
+      ]
+    },
+    "sendMessage": {
+      "body": [
+        "body",
+        "cards",
+        "channel",
+        "content",
+        "emoji",
+        "from",
+        "message_id",
+        "quick_replies",
+        "sender_id",
+        "template",
+        "template_header",
+        "template_language",
+        "template_params",
+        "text",
+        "to",
+        "type",
+        "url"
+      ],
+      "body_required": [
+        "to"
+      ],
+      "method": "POST",
+      "path": "/v1/messages",
+      "query": [],
+      "scopes": [
+        "messages:send"
+      ],
+      "success": [
+        "201"
+      ]
+    },
+    "sendOTP": {
+      "body": [
+        "app_name",
+        "channels",
+        "country",
+        "identifier",
+        "language",
+        "purpose",
+        "sender_id",
+        "ttl_seconds"
+      ],
+      "body_required": [
+        "identifier"
+      ],
+      "method": "POST",
+      "path": "/v1/otp",
+      "query": [],
+      "scopes": [
+        "otp:send"
+      ],
+      "success": [
+        "201"
+      ]
+    },
+    "upsertContact": {
+      "body": [
+        "attributes",
+        "email",
+        "group_ids",
+        "name",
+        "opt_in_source",
+        "phone"
+      ],
+      "body_required": [
+        "phone"
+      ],
+      "method": "POST",
+      "path": "/v1/contacts",
+      "query": [],
+      "scopes": [
+        "contacts:write"
+      ],
+      "success": [
+        "200",
+        "201"
+      ]
+    },
+    "verifyOTP": {
+      "body": [
+        "code",
+        "identifier",
+        "otp_id",
+        "purpose"
+      ],
+      "body_required": [
+        "code"
+      ],
+      "method": "POST",
+      "path": "/v1/otp/verify",
+      "query": [],
+      "scopes": [
+        "otp:verify"
+      ],
+      "success": [
+        "200"
+      ]
+    }
+  },
+  "schemas": {
+    "ChannelSendResult": {
+      "properties": [
+        "channel",
+        "messages",
+        "status"
+      ],
+      "required": [
+        "channel",
+        "messages",
+        "status"
+      ]
+    },
+    "Contact": {
+      "properties": [
+        "attributes",
+        "created_at",
+        "email",
+        "id",
+        "identities",
+        "name",
+        "opt_in_source",
+        "opted_in_at",
+        "phone",
+        "suppression",
+        "updated_at"
+      ],
+      "required": [
+        "attributes",
+        "created_at",
+        "id",
+        "phone",
+        "updated_at"
+      ]
+    },
+    "ContactInput": {
+      "properties": [
+        "attributes",
+        "email",
+        "group_ids",
+        "name",
+        "opt_in_source",
+        "phone"
+      ],
+      "required": [
+        "phone"
+      ]
+    },
+    "ImportInput": {
+      "properties": [
+        "contacts",
+        "group_id"
+      ],
+      "required": [
+        "contacts"
+      ]
+    },
+    "ImportResult": {
+      "properties": [
+        "added_to_group",
+        "created",
+        "failed",
+        "failures",
+        "updated"
+      ],
+      "required": [
+        "added_to_group",
+        "created",
+        "failed",
+        "failures",
+        "updated"
+      ]
+    },
+    "LedgerEntry": {
+      "properties": [
+        "amount_minor",
+        "balance_after_minor",
+        "by_staff",
+        "created_at",
+        "id",
+        "kind",
+        "memo",
+        "reference_id",
+        "reference_type",
+        "reserved_after_minor"
+      ],
+      "required": [
+        "amount_minor",
+        "balance_after_minor",
+        "created_at",
+        "id",
+        "kind",
+        "reserved_after_minor"
+      ]
+    },
+    "Message": {
+      "properties": [
+        "body",
+        "campaign_id",
+        "channel",
+        "content",
+        "created_at",
+        "delivered_at",
+        "direction",
+        "error",
+        "error_code",
+        "failed_at",
+        "failure",
+        "failure_reason",
+        "from",
+        "id",
+        "kind",
+        "parts",
+        "phone",
+        "price_minor",
+        "provider_message_id",
+        "read_at",
+        "request_id",
+        "run_id",
+        "sandbox",
+        "sender_id",
+        "status",
+        "submitted_at",
+        "tap",
+        "test"
+      ],
+      "required": [
+        "body",
+        "channel",
+        "content",
+        "created_at",
+        "delivered_at",
+        "direction",
+        "id",
+        "parts",
+        "phone",
+        "price_minor",
+        "read_at",
+        "status",
+        "submitted_at",
+        "test"
+      ]
+    },
+    "OTPResend": {
+      "properties": [
+        "channels",
+        "identifier",
+        "otp_id",
+        "purpose"
+      ],
+      "required": []
+    },
+    "OTPSend": {
+      "properties": [
+        "app_name",
+        "channels",
+        "country",
+        "identifier",
+        "language",
+        "purpose",
+        "sender_id",
+        "ttl_seconds"
+      ],
+      "required": [
+        "identifier"
+      ]
+    },
+    "OTPSent": {
+      "properties": [
+        "channels",
+        "expires_at",
+        "otp_id"
+      ],
+      "required": [
+        "channels",
+        "expires_at",
+        "otp_id"
+      ]
+    },
+    "OTPVerified": {
+      "properties": [
+        "channel",
+        "identifier",
+        "otp_id",
+        "purpose",
+        "verified",
+        "verified_at"
+      ],
+      "required": [
+        "channel",
+        "identifier",
+        "otp_id",
+        "purpose",
+        "verified",
+        "verified_at"
+      ]
+    },
+    "OTPVerify": {
+      "properties": [
+        "code",
+        "identifier",
+        "otp_id",
+        "purpose"
+      ],
+      "required": [
+        "code"
+      ]
+    },
+    "SendInput": {
+      "properties": [
+        "body",
+        "cards",
+        "channel",
+        "content",
+        "emoji",
+        "from",
+        "message_id",
+        "quick_replies",
+        "sender_id",
+        "template",
+        "template_header",
+        "template_language",
+        "template_params",
+        "text",
+        "to",
+        "type",
+        "url"
+      ],
+      "required": [
+        "to"
+      ]
+    },
+    "SendResult": {
+      "properties": [
+        "charged_minor",
+        "duplicates",
+        "invalid",
+        "job_id",
+        "messages",
+        "parts",
+        "status",
+        "suppressed"
+      ],
+      "required": [
+        "charged_minor",
+        "duplicates",
+        "invalid",
+        "job_id",
+        "messages",
+        "parts",
+        "status",
+        "suppressed"
+      ]
+    },
+    "Template": {
+      "properties": [
+        "category",
+        "display_name",
+        "from",
+        "language",
+        "name",
+        "number_id",
+        "params",
+        "phone_number_id",
+        "text"
+      ],
+      "required": [
+        "language",
+        "name"
+      ]
+    },
+    "WalletSummary": {
+      "properties": [
+        "min_topup_minor",
+        "packages",
+        "rate_minor_per_part",
+        "shared_rate_minor_per_part",
+        "sms_free",
+        "sms_remaining",
+        "topup_gate",
+        "topup_mode",
+        "topups_enabled",
+        "wallet",
+        "whatsapp_free",
+        "whatsapp_rate_minor"
+      ],
+      "required": [
+        "min_topup_minor",
+        "rate_minor_per_part",
+        "sms_free",
+        "sms_remaining",
+        "topup_gate",
+        "topup_mode",
+        "topups_enabled",
+        "wallet",
+        "whatsapp_free",
+        "whatsapp_rate_minor"
+      ]
+    }
+  },
+  "undecided_operations": [],
+  "unknown_tags": []
+}
