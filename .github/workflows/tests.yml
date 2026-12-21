@@ -1,0 +1,88 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20', '22']
+    name: Node ${{ matrix.node }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  quality:
+    name: Lint, types and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm audit --omit=dev --audit-level=high
+      - name: Pack contains what it should
+        run: |
+          npm pack --dry-run --json > pack.json
+          node -e "
+            const files = JSON.parse(require('fs').readFileSync('pack.json','utf8'))[0].files.map(f => f.path);
+            for (const need of ['dist/cjs/index.js','dist/esm/index.js','dist/types/index.d.ts','README.md','LICENSE','CHANGELOG.md','package.json']) {
+              if (!files.includes(need)) { console.error('missing from the package: ' + need); process.exit(1); }
+            }
+            const bad = files.filter(f => /^(src|tests|spec|scripts|examples)\//.test(f));
+            if (bad.length) { console.error('should not ship: ' + bad.join(', ')); process.exit(1); }
+          "
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 1
+
+  node18:
+    # The built package must load on the oldest Node we support, as both CommonJS and ESM.
+    name: Built package on Node 18
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - run: |
+          node -e "const { Ghala, VERSION } = require('./dist/cjs'); const g = new Ghala({ apiKey: 'ghala_test_ci_check' }); if (!g.isTestKey()) process.exit(1); console.log('cjs ok', VERSION)"
+          node --input-type=module -e "import { Ghala, verifyWebhook } from './dist/esm/index.js'; new Ghala({ apiKey: 'ghala_test_ci_check' }); if (typeof verifyWebhook !== 'function') process.exit(1); console.log('esm ok')"
+
+  sandbox:
+    # Sends through the test-key sandbox. Skipped on forks, where the secret is absent.
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:sandbox
+        env:
+          GHALA_TEST_KEY: ${{ secrets.GHALA_TEST_KEY }}
+          GHALA_TEST_PHONE: ${{ secrets.GHALA_TEST_PHONE }}

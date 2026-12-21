@@ -1,0 +1,41 @@
+name: Spec drift
+
+# Compares this SDK with the live openapi.yaml in the monorepo and fails when the API has moved.
+# Needs the secret SPEC_READ_TOKEN: a fine-grained token with read access to contents of
+# Neurotech-HQ/neurotech-africa. Without it the check says so and passes, so a fork is not blocked.
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['spec/**', 'scripts/**', 'src/**', '.github/workflows/spec-drift.yml']
+  pull_request:
+    paths: ['spec/**', 'scripts/**', 'src/**', '.github/workflows/spec-drift.yml']
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    env:
+      SPEC_READ_TOKEN: ${{ secrets.SPEC_READ_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the spec
+        id: fetch
+        run: |
+          if [ -z "$SPEC_READ_TOKEN" ]; then
+            echo "::warning::SPEC_READ_TOKEN is not set, so the spec was not compared."
+            echo "fetched=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          GH_TOKEN="$SPEC_READ_TOKEN" gh api \
+            -H "Accept: application/vnd.github.raw" \
+            "repos/Neurotech-HQ/neurotech-africa/contents/backends/ghala/api/openapi.yaml?ref=dev" > openapi.yaml
+          echo "fetched=true" >> "$GITHUB_OUTPUT"
+
+      - name: Compare
+        if: steps.fetch.outputs.fetched == 'true'
+        run: |
+          pip install --quiet pyyaml
+          python3 scripts/sync-spec.py openapi.yaml
