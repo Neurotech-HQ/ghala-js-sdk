@@ -1,4 +1,4 @@
-// GHALA_KEY=ghala_test_... npx tsx examples/pagination.ts
+// GHALA_KEY=ghala_test_... npx tsx examples/pagination.mts
 import { Ghala } from "@ghala/sdk";
 
 const ghala = new Ghala();

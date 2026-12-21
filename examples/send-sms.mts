@@ -1,4 +1,4 @@
-// GHALA_KEY=ghala_test_... npx tsx examples/send-sms.ts
+// GHALA_KEY=ghala_test_... npx tsx examples/send-sms.mts
 import { Ghala, GhalaError } from "@ghala/sdk";
 
 const ghala = new Ghala(); // reads GHALA_KEY

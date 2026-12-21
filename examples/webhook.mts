@@ -1,4 +1,4 @@
-// GHALA_WEBHOOK_SECRET=whsec_... npx tsx examples/webhook.ts
+// GHALA_WEBHOOK_SECRET=whsec_... npx tsx examples/webhook.mts
 import { createServer } from "node:http";
 import { GhalaWebhookVerificationError, verifyWebhook } from "@ghala/sdk";
 

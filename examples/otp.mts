@@ -1,4 +1,4 @@
-// GHALA_KEY=ghala_test_... npx tsx examples/otp.ts
+// GHALA_KEY=ghala_test_... npx tsx examples/otp.mts
 import { Ghala } from "@ghala/sdk";
 
 const ghala = new Ghala();
