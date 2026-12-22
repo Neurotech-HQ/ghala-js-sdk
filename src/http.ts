@@ -31,7 +31,12 @@ export interface Reply {
 const KEY_PATTERN = /^[\x21-\x7e]{1,255}$/;
 
 export class HttpClient {
-  constructor(private readonly config: ResolvedConfig) {}
+  // A private field, so console.log(ghala.messages) and util.inspect never show the key it holds.
+  readonly #config: ResolvedConfig;
+
+  constructor(config: ResolvedConfig) {
+    this.#config = config;
+  }
 
   /**
    * One call to the API. A call is repeated, after a pause, only when Ghala says the failure is retryable, only
@@ -40,10 +45,10 @@ export class HttpClient {
    */
   async call(options: CallOptions): Promise<Reply> {
     const key = options.idempotent ? resolveKey(options.idempotencyKey) : undefined;
-    const url = this.config.baseUrl + "/" + options.path.replace(/^\/+/, "") + queryString(options.query);
+    const url = this.#config.baseUrl + "/" + options.path.replace(/^\/+/, "") + queryString(options.query);
 
     const headers: Record<string, string> = {
-      Authorization: `Bearer ${this.config.apiKey}`,
+      Authorization: `Bearer ${this.#config.apiKey}`,
       Accept: "application/json",
     };
     if (typeof process !== "undefined") headers["User-Agent"] = `ghala-js/${VERSION}`;
@@ -67,12 +72,12 @@ export class HttpClient {
           !repeatable ||
           !error.retryable ||
           error.errorCode === "provider_unavailable" ||
-          attempt >= this.config.maxRetries ||
+          attempt >= this.#config.maxRetries ||
           options.signal?.aborted
         ) {
           throw error;
         }
-        await this.config.sleep(delayMs(attempt, error.retryAfter));
+        await this.#config.sleep(delayMs(attempt, error.retryAfter));
       }
     }
   }
@@ -85,32 +90,39 @@ export class HttpClient {
     key: string | undefined,
   ): Promise<Reply> {
     const timer = new AbortController();
-    const timeout = setTimeout(() => timer.abort(), this.config.timeoutMs);
+    const timeout = setTimeout(() => timer.abort(), this.#config.timeoutMs);
     const onAbort = () => timer.abort();
     options.signal?.addEventListener("abort", onAbort, { once: true });
     if (options.signal?.aborted) timer.abort();
 
     let response: Response;
+    let text: string;
     try {
-      response = await this.config.fetch(url, {
+      response = await this.#config.fetch(url, {
         method: options.method,
         headers,
         body: payload,
         signal: timer.signal,
         redirect: "error",
       });
+      // The timeout and an abort also cover reading the body: an answer that stalls or is cut off is a
+      // retryable network error, not a raw TypeError and not a hang.
+      text = await response.text();
     } catch (cause) {
       const callerAborted = options.signal?.aborted === true;
       const timedOut = timer.signal.aborted && !callerAborted;
+      const redirected = !timedOut && !callerAborted && /redirect/i.test(describe(cause));
       throw new GhalaError({
         message: timedOut
-          ? `Ghala did not answer within ${this.config.timeoutMs} ms.`
-          : callerAborted
+          ? `Ghala did not answer within ${this.#config.timeoutMs} ms.`
+          : redirected
+            ? "Ghala answered with a redirect. Check the base URL: it should be https://api.ghala.io."
+            : callerAborted
             ? "The request was aborted."
             : `Could not reach Ghala: ${cause instanceof Error ? cause.message : String(cause)}`,
         status: 0,
-        errorCode: timedOut ? "timeout" : callerAborted ? "aborted" : "network_error",
-        retryable: !callerAborted,
+        errorCode: timedOut ? "timeout" : callerAborted ? "aborted" : redirected ? "unexpected_redirect" : "network_error",
+        retryable: !callerAborted && !redirected,
         idempotencyKey: key,
         cause,
       });
@@ -121,7 +133,6 @@ export class HttpClient {
 
     const requestId = response.headers.get("x-request-id") ?? undefined;
     const rateLimit = readRateLimit(response.headers);
-    const text = await response.text();
 
     let data: Record<string, unknown> = {};
     if (text !== "") {
@@ -168,6 +179,12 @@ export class HttpClient {
       },
     };
   }
+}
+
+function describe(cause: unknown): string {
+  if (!(cause instanceof Error)) return String(cause);
+  const inner = (cause as { cause?: unknown }).cause;
+  return `${cause.message} ${inner instanceof Error ? inner.message : ""}`;
 }
 
 function resolveKey(given: string | undefined): string {

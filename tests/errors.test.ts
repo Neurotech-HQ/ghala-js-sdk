@@ -1,3 +1,4 @@
+import { inspect } from "node:util";
 import { describe, expect, it } from "vitest";
 import { GhalaAuthenticationError, GhalaError, GhalaRateLimitError } from "../src/index.js";
 import { errorBody, rig, SMS } from "./helpers.js";
@@ -69,5 +70,59 @@ describe("errors", () => {
       });
     const slow = rig({ maxRetries: 0, timeoutMs: 10, fetch: hang });
     await expect(slow.ghala.wallet.balance()).rejects.toMatchObject({ errorCode: "timeout", retryable: true });
+  });
+});
+
+describe("hardening", () => {
+  it("applies the timeout while the body is still arriving", async () => {
+    const stall = async (_url: string, init: Record<string, unknown> = {}): Promise<Response> => {
+      const signal = init.signal as AbortSignal;
+      const body = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("{"));
+          signal.addEventListener("abort", () => controller.error(new DOMException("aborted", "AbortError")));
+        },
+      });
+      return new Response(body, { status: 200 });
+    };
+    const { ghala } = rig({ maxRetries: 0, timeoutMs: 50, fetch: stall });
+    await expect(ghala.wallet.balance()).rejects.toMatchObject({ errorCode: "timeout", retryable: true });
+  });
+
+  it("turns an answer cut off mid-body into a network_error and retries a read", async () => {
+    let calls = 0;
+    const cut = async (): Promise<Response> => {
+      calls += 1;
+      if (calls === 1) {
+        const body = new ReadableStream({
+          start(controller) {
+            controller.error(new TypeError("terminated"));
+          },
+        });
+        return new Response(body, { status: 200 });
+      }
+      return new Response(JSON.stringify({ wallet: { balance_minor: 7 } }), { status: 200 });
+    };
+    const { ghala } = rig({ fetch: cut });
+    expect((await ghala.wallet.balance()).balanceMinor).toBe(7);
+    expect(calls).toBe(2);
+  });
+
+  it("names a redirect and does not retry it", async () => {
+    let calls = 0;
+    const redirect = async (): Promise<Response> => {
+      calls += 1;
+      throw new TypeError("fetch failed", { cause: new Error("unexpected redirect") });
+    };
+    const { ghala } = rig({ fetch: redirect });
+    await expect(ghala.wallet.balance()).rejects.toMatchObject({ errorCode: "unexpected_redirect", retryable: false });
+    expect(calls).toBe(1);
+  });
+
+  it("does not show the key when a resource is logged", () => {
+    const { ghala } = rig();
+    const printed = inspect(ghala.messages, { depth: 6, showHidden: true }) + inspect(ghala, { depth: 6, showHidden: true });
+    expect(printed).not.toContain("secretsecretsecret");
+    expect(JSON.stringify(ghala.messages)).not.toContain("secretsecretsecret");
   });
 });

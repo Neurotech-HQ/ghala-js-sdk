@@ -27,14 +27,13 @@ function phone(t: TestContext): string {
 
 const sms = (to: string, text = "Ghala SDK sandbox check") => ({ channel: "sms", from: FROM, to, text });
 
-/** A sandbox cap, a paused sandbox or a key without the scope is not a bug in the SDK: skip. */
+/** A sandbox cap or a paused sandbox is not a bug in the SDK: skip. Anything else, a missing scope included, fails. */
 async function guard<T>(t: TestContext, call: () => Promise<T>): Promise<T> {
   try {
     return await call();
   } catch (error) {
     if (error instanceof GhalaError) {
       if (SANDBOX_SKIPS.includes(error.errorCode)) t.skip(`The sandbox said ${error.errorCode}: ${error.message}`);
-      if (error.status === 403) t.skip(`This test key lacks a scope for this call (${error.errorCode}).`);
     }
     throw error;
   }
