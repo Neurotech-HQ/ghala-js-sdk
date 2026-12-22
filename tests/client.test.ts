@@ -85,3 +85,22 @@ describe("Ghala client", () => {
     expect(() => new Ghala({ apiKey: "ghala_test_a_b", dangerouslyAllowBrowser: true })).not.toThrow();
   });
 });
+
+describe("base URL safety", () => {
+  it("refuses a URL that would send the key in clear text", () => {
+    expect(() => new Ghala({ apiKey: "ghala_test_a_b", baseUrl: "http://api.ghala.io" })).toThrow(/must be https/);
+    expect(() => new Ghala({ apiKey: "ghala_test_a_b", baseUrl: "ftp://x.test" })).toThrow(/must be https/);
+    expect(() => new Ghala({ apiKey: "ghala_test_a_b", baseUrl: "not a url" })).toThrow(/not a valid URL/);
+  });
+
+  it("allows https and loopback http", () => {
+    for (const baseUrl of ["https://api.ghala.io", "http://localhost:8080", "http://127.0.0.1:9", "http://[::1]:9"]) {
+      expect(() => new Ghala({ apiKey: "ghala_test_a_b", baseUrl })).not.toThrow();
+    }
+  });
+
+  it("also checks GHALA_API_URL", () => {
+    vi.stubEnv("GHALA_API_URL", "http://api.ghala.io");
+    expect(() => new Ghala({ apiKey: "ghala_test_a_b" })).toThrow(/must be https/);
+  });
+});

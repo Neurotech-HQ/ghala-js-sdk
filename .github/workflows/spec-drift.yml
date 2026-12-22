@@ -13,13 +13,16 @@ on:
   pull_request:
     paths: ['spec/**', 'scripts/**', 'src/**', '.github/workflows/spec-drift.yml']
 
+permissions:
+  contents: read
+
 jobs:
   drift:
     runs-on: ubuntu-latest
-    env:
-      SPEC_READ_TOKEN: ${{ secrets.SPEC_READ_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -28,6 +31,8 @@ jobs:
 
       - name: Fetch the spec
         id: fetch
+        env:
+          SPEC_READ_TOKEN: ${{ secrets.SPEC_READ_TOKEN }}
         run: |
           if [ -z "$SPEC_READ_TOKEN" ]; then
             echo "::warning::SPEC_READ_TOKEN is not set, so the spec was not compared."

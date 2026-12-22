@@ -180,7 +180,7 @@ Do not parse and re-stringify the JSON before you verify: the bytes change and t
 | Option | Default | |
 |---|---|---|
 | `apiKey` | `GHALA_KEY` | A `ghala_test_` or `ghala_live_` key. |
-| `baseUrl` | `https://api.ghala.io` | Or set `GHALA_API_URL`. |
+| `baseUrl` | `https://api.ghala.io` | Or set `GHALA_API_URL`. Must be https, so the key never travels in clear text. `http://localhost` is allowed for local tests. |
 | `timeoutMs` | `30000` | How long to wait for an answer. |
 | `maxRetries` | `2` | `0` turns retries off. |
 | `fetch` | global `fetch` | Your own, for tests or a proxy. |

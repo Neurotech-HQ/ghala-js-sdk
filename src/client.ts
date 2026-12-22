@@ -44,6 +44,7 @@ export class Ghala {
     }
     this.#apiKey = key;
     this.baseUrl = (options.baseUrl ?? env("GHALA_API_URL") ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    assertSecureUrl(this.baseUrl);
 
     const fetchImpl = options.fetch ?? (globalThis.fetch as GhalaOptions["fetch"] | undefined);
     if (!fetchImpl) throw new Error("No fetch found. Use Node 18 or newer, or pass `fetch` in the options.");
@@ -83,6 +84,20 @@ export class Ghala {
 
   private maskedKey(): string {
     return `${this.#apiKey.slice(0, 15)}...`;
+  }
+}
+
+/** The key goes in a header on every call, so it only travels over https. Loopback is allowed for local testing. */
+function assertSecureUrl(url: string): void {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error(`The Ghala base URL is not a valid URL: ${url}`);
+  }
+  const loopback = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname) || parsed.hostname.endsWith(".localhost");
+  if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && loopback)) {
+    throw new Error("The Ghala base URL must be https, so the key is never sent in clear text. http is only allowed for localhost.");
   }
 }
 
