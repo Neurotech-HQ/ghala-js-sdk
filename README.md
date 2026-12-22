@@ -14,7 +14,9 @@ Needs Node 18 or newer. Use it on your server: a Ghala key must never reach a br
 
 ## Your first message
 
-Create an API key in the Ghala dashboard. Start with a **test key** (`ghala_test_...`): it sends through a sandbox and costs nothing. Keep the key in your environment, never in code.
+Create an API key in the Ghala dashboard. Start with a **test key** (`ghala_test_...`): it costs nothing. Keep the key in your environment, never in code.
+
+> **A test key can still reach a real phone.** When Ghala's real sandbox is on, SMS and WhatsApp sent with a test key are delivered, within the sandbox caps. Send only to a number you own.
 
 ```bash
 export GHALA_KEY=ghala_test_...
@@ -33,7 +35,9 @@ const result = await ghala.messages.send(
 console.log(result.jobId);
 ```
 
-With CommonJS: `const { Ghala } = require("@ghala/sdk");`.
+The example uses `import` and top-level `await`, so save it as `send.mjs` (or set `"type": "module"` in `package.json`) and run `node send.mjs`. With CommonJS: `const { Ghala } = require("@ghala/sdk");`. In TypeScript, install Node's types too: `npm install -D typescript @types/node`.
+
+`from` is a sender ID your workspace has approved. `MYSHOP` stands for yours: an unapproved sender is refused with `sender_id_not_approved`. `GhalaTest` works with a test key.
 
 Swap in a `ghala_live_...` key when you are ready to send for real. Test keys and live keys use the same code.
 

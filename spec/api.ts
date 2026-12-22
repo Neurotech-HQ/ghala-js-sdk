@@ -3238,6 +3238,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/commerce/shop/orders/{order}/check-payment": {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Your id for this request; it becomes the `request_id` of any error. Without it the server makes one. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check an order's payment on Snippe
+         * @description Reads the order's newest payment back from Snippe now and records it as its webhook would; a payment already recorded changes nothing, and nothing is charged or refunded. Answers one status: `PAID`, `NOT_PAID`, `AMOUNT_DIFFERS` (held for review) or `UNAVAILABLE` (Snippe could not be reached).
+         */
+        post: operations["checkOrderPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/commerce/shop/orders/{order}/redeliver": {
         parameters: {
             query?: never;
@@ -3252,7 +3275,7 @@ export interface paths {
         put?: never;
         /**
          * Send a paid order's digital files again
-         * @description Each digital line's file or link, to the order's phone on WhatsApp, as the approved `order_file` template from the shop's number. The caller also needs `messages:send` for the send. The same `Idempotency-Key` sends nothing again; 5 a minute per order.
+         * @description Each digital line's file or link, to the order's phone on WhatsApp, as a document in the chat while its 24 hour window is open, else as the approved `order_file` template from the shop's number. The caller also needs `messages:send` for the send. The same `Idempotency-Key` sends nothing again; 5 a minute per order.
          */
         post: operations["redeliverOrder"];
         delete?: never;
@@ -3276,7 +3299,7 @@ export interface paths {
         put?: never;
         /**
          * Issue a paid order's receipt again
-         * @description A new receipt, kept on the order (its last three), sent to the order's phone as the approved `order_receipt` template. The caller also needs `messages:send` for the send. The same `Idempotency-Key` returns the same receipt; 5 a minute per order.
+         * @description A new receipt, kept on the order (its last three), sent to the order's phone, as a chat message while its 24 hour window is open, else as the approved `order_receipt` template. The caller also needs `messages:send` for the send. The same `Idempotency-Key` returns the same receipt; 5 a minute per order.
          */
         post: operations["reissueOrderReceipt"];
         delete?: never;
@@ -6818,6 +6841,10 @@ export interface components {
             issued_at: string;
             /** @enum {string} */
             kind: "payment";
+        };
+        PaymentCheck: {
+            /** @enum {string} */
+            status: "PAID" | "NOT_PAID" | "AMOUNT_DIFFERS" | "UNAVAILABLE";
         };
         RedeliverResult: {
             /**
@@ -13665,6 +13692,37 @@ export interface operations {
             429: components["responses"]["CommerceRateLimited"];
             502: components["responses"]["CommerceUpstream"];
             503: components["responses"]["PayUnavailable"];
+            default: components["responses"]["CommerceError"];
+        };
+    };
+    checkOrderPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Your id for this request; it becomes the `request_id` of any error. Without it the server makes one. */
+                "X-Request-Id"?: components["parameters"]["RequestId"];
+            };
+            path: {
+                /** @example a47d0e29-3c61-4f8b-9d52-e06b8f1c3a94 */
+                order: components["parameters"]["Order"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description What Snippe says. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentCheck"];
+                };
+            };
+            401: components["responses"]["CommerceUnauthorized"];
+            403: components["responses"]["CommerceForbidden"];
+            404: components["responses"]["CommerceNotFound"];
+            429: components["responses"]["CommerceRateLimited"];
             default: components["responses"]["CommerceError"];
         };
     };
