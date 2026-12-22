@@ -39,11 +39,12 @@ async function guard<T>(t: TestContext, call: () => Promise<T>): Promise<T> {
   }
 }
 
-describe("sandbox", () => {
+// The real API takes seconds, not milliseconds, to answer a send.
+describe("sandbox", { timeout: 30_000 }, () => {
   it("answers a send, and a replay on the same key sends nothing new", async (t) => {
     const ghala = client(t);
     const to = phone(t);
-    const key = `sdk-sandbox-${randomBytes(8).toString("hex")}`;
+    const key = `sdk_sandbox-${randomBytes(8).toString("hex")}`;
 
     const first = await guard(t, () => ghala.messages.send(sms(to), { idempotencyKey: key }));
     const again = await ghala.messages.send(sms(to), { idempotencyKey: key });
@@ -61,7 +62,7 @@ describe("sandbox", () => {
   it("refuses the same key with a different body", async (t) => {
     const ghala = client(t);
     const to = phone(t);
-    const key = `sdk-sandbox-${randomBytes(8).toString("hex")}`;
+    const key = `sdk_sandbox-${randomBytes(8).toString("hex")}`;
     await guard(t, () => ghala.messages.send(sms(to, "first"), { idempotencyKey: key }));
 
     const error = await ghala.messages.send(sms(to, "second"), { idempotencyKey: key }).catch((e: unknown) => e);
@@ -93,7 +94,7 @@ describe("sandbox", () => {
 
   it("says invalid_code for a wrong one-time code", async (t) => {
     const ghala = client(t);
-    const sent = await guard(t, () => ghala.otp.send({ identifier: phone(t), channels: ["sms"], purpose: "sdk-sandbox" }));
+    const sent = await guard(t, () => ghala.otp.send({ identifier: phone(t), channels: ["sms"], purpose: "sdk_sandbox" }));
     expect(sent.otpId).not.toBe("");
 
     const error = await ghala.otp.verify({ otpId: sent.otpId, code: "000000" }).catch((e: unknown) => e);
