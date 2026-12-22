@@ -37,6 +37,10 @@ export class Ghala {
     if (key === "") {
       throw new Error("No Ghala key. Pass one, or set the GHALA_KEY environment variable.");
     }
+    // Visible ASCII only: a space, a newline or a control character would let a key break out of its header.
+    if (!/^[\x21-\x7e]+$/.test(key)) {
+      throw new Error("The Ghala key has a space, a newline or another character it cannot hold. Check it.");
+    }
     if (inBrowser() && !options.dangerouslyAllowBrowser) {
       throw new Error(
         "A Ghala key must stay on your server: in a browser everyone who opens the page can read it. Call Ghala from your backend.",

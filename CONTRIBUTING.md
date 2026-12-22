@@ -11,7 +11,7 @@ npm ci
 npm run lint && npm run typecheck && npm test
 ```
 
-Needs Node 18 or newer. The tests run offline against a fake `fetch`. To also send through the sandbox, set `GHALA_TEST_KEY` to a `ghala_test_` key. Never put a real key in code, a test, an issue or a log.
+To work on the SDK you need Node 22 or newer (the test runner needs it); the built package runs on Node 18 or newer. The tests run offline against a fake `fetch`. To also send through the sandbox, set `GHALA_TEST_KEY` to a `ghala_test_` key. Never put a real key in code, a test, an issue or a log.
 
 ## Before you open a pull request
 

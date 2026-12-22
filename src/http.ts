@@ -107,8 +107,9 @@ export class HttpClient {
       });
       // The timeout and an abort also cover reading the body: an answer that stalls or is cut off is a
       // retryable network error, not a raw TypeError and not a hang.
-      text = await response.text();
+      text = await readCapped(response, MAX_BODY, key);
     } catch (cause) {
+      if (cause instanceof GhalaError) throw cause;
       const callerAborted = options.signal?.aborted === true;
       const timedOut = timer.signal.aborted && !callerAborted;
       const redirected = !timedOut && !callerAborted && /redirect/i.test(describe(cause));
@@ -194,6 +195,37 @@ function resolveKey(given: string | undefined): string {
     throw new TypeError("An idempotency key is 1 to 255 visible ASCII characters, with no spaces.");
   }
   return given;
+}
+
+/** The most an answer may hold. Ghala answers are small; more is refused, not read into memory. */
+const MAX_BODY = 10_000_000;
+
+async function readCapped(response: Response, max: number, key: string | undefined): Promise<string> {
+  const tooBig = () =>
+    new GhalaError({
+      message: "The answer is larger than the SDK accepts.",
+      status: response.status,
+      errorCode: "response_too_large",
+      retryable: false,
+      idempotencyKey: key,
+    });
+  if (Number(response.headers.get("content-length")) > max) throw tooBig();
+  if (!response.body) return await response.text();
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let text = "";
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => undefined);
+      throw tooBig();
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+  return text + decoder.decode();
 }
 
 function queryString(query: Record<string, unknown> | undefined): string {

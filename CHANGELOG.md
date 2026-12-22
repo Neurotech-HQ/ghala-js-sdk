@@ -6,6 +6,9 @@ This project follows [semantic versioning](https://semver.org).
 
 First release.
 
+- A base URL that is not https is refused, except for localhost.
+- A key with a space, a newline or another character that could break a header is refused.
+- An answer larger than 10 MB is refused with `response_too_large`.
 - Typed answers (`SendResult`, `Message`, `Contact`, ...) with `meta` for request id, replay flag and rate limit.
 - Messages: send on any channel, get, list and walk every page, list templates.
 - One-time codes: send, resend, verify.
